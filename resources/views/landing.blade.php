@@ -41,12 +41,15 @@
         <div class="row g-4">
             @foreach ($categories as $category)
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="category-card text-center p-4 h-100">
-                        <div class="icon-wrapper mb-3">
-                            <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" width="40">
+                    <a href="{{ route('products.index', ['category' => $category->id]) }}"
+                        class="text-decoration-none text-dark">
+                        <div class="category-card text-center p-4 h-100">
+                            <div class="icon-wrapper mb-3">
+                                <img src="https://cdn-icons-png.flaticon.com/512/1046/1046784.png" width="40">
+                            </div>
+                            <strong>{{ $category->category_name }}</strong>
                         </div>
-                        <strong>{{ $category->category_name }}</strong>
-                    </div>
+                    </a>
                 </div>
             @endforeach
         </div>
@@ -62,22 +65,25 @@
         <div class="row g-4">
             @foreach ($products as $product)
                 <div class="col-6 col-md-4 col-lg-3">
-                    <div class="product-card h-100">
-                        <div class="product-image">
-                            <img src="{{ asset('images/products/'. $product->image) }}" alt="{{ $product->product_name }}">
+                    <a href="{{ route('products.show', $product->id) }}" class="text-decoration-none text-dark">
+                        <div class="product-card h-100">
+                            <div class="product-image">
+                                <img src="{{ asset('images/products/' . $product->image) }}"
+                                    alt="{{ $product->product_name }}">
+                            </div>
+                            <div class="p-3">
+                                <h6 class="mb-1">
+                                    {{ $product->product_name }}
+                                </h6>
+                                <p class="text-success fw-bold mb-2">
+                                    Rp {{ number_format($product->price) }}
+                                </p>
+                                <span class="btn btn-success w-100 btn-sm">
+                                    Lihat Detail
+                                </span>
+                            </div>
                         </div>
-                        <div class="p-3">
-                            <h6 class="mb-1">
-                                {{ $product->product_name }}
-                            </h6>
-                            <p class="text-success fw-bold mb-2">
-                                Rp {{ number_format($product->price) }}
-                            </p>
-                            <button class="btn btn-success w-100 btn-sm">
-                                Tambah ke Keranjang
-                            </button>
-                        </div>
-                    </div>
+                    </a>
                 </div>
             @endforeach
         </div>

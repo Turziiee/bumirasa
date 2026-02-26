@@ -30,8 +30,6 @@
                 </div>
             </div>
 
-            {{-- GRID PRODUK --}}
-
             <div class="col-lg-9">
                 <div class="row g-4">
                     @if ($products->count() == 0)
@@ -45,7 +43,7 @@
                                 <div class="card h-100 border-0 shadow-sm">
 
                                     <div
-                                        style="height:200px; display:flex; align-items:center; justify-content:center; background:#f8f9fa;">
+                                        style="height:200px; display:flex; align-items:center; justify-content:center; background:#ffffff;">
                                         <img src="{{ asset('images/products/' . $product->image) }}"
                                             style="max-height:160px; object-fit:contain;">
                                     </div>
