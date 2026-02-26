@@ -7,5 +7,3 @@ use App\Http\Controllers\ProductController;
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
-
-Route::resource('products', ProductController::class);

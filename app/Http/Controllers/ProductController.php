@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\Product;
+use App\Models\Category;
 
 use Illuminate\Http\Request;
 
@@ -12,8 +13,22 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::get();
-        return response()->json(['products' => $products]);
+        $categories = Category::all();
+
+        $products = Product::query();
+
+        // filter kategori
+        if (request()->category) {
+            $products->where('category_id', request()->category);
+        }
+        // 🔍 search nama produk
+        if (request()->search) {
+            $products->where('product_name', 'like', '%' . request()->search . '%');
+        }
+
+        $products = $products->latest()->paginate(9);
+
+        return view('products.index', compact('products', 'categories'));
     }
 
     /**
@@ -29,20 +44,25 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validatedData = $request->validate([
+            'name' => 'required',
+            'type' => 'required',
+            'price' => 'required',
+            'quantity' => 'required|integer',
+        ]);
+
+        Product::create($validatedData);
+
+        return redirect()->route('products.index')->with('success', 'Produk berhasil ditambahkan');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show($id)
     {
-        $product = Product::find($id);
-        if ($product) {
-            return response()->json(['product' => $product]);
-        } else {
-            return response()->json(['message' => 'Produk tidak ditemukan'], 404);
-        }
+        $product = Product::with('category')->findOrFail($id);
+        return view('products.show', compact('product'));
     }
 
     /**
@@ -50,7 +70,7 @@ class ProductController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $product = Product::find($id);
     }
 
     /**
@@ -61,15 +81,19 @@ class ProductController extends Controller
         $validatedData = $request->validate([
             'name' => 'required',
             'type' => 'required',
-            'price' => 'required|decimal:2',
+            'price' => 'required',
             'quantity' => 'required|integer',
         ]);
+
         $product = Product::find($id);
+
         if (!$product) {
-            return response()->json(['message' => 'Produk tidak ditemukan'], 404);
+            abort(404, 'Produk tidak ditemukan');
         }
+
         $product->update($validatedData);
-        return response()->json(['message' => 'Produk berhasil diupdate', 'product' => $product]);
+
+        return redirect()->route('products.show', $product->id)->with('success', 'Produk berhasil diupdate');
     }
 
     /**
@@ -80,9 +104,11 @@ class ProductController extends Controller
         $product = Product::find($id);
 
         if (!$product) {
-            return response()->json(['message' => 'Produk tidak ditemukan'], 404);
+            abort(404, 'Produk tidak ditemukan');
         }
+
         $product->delete();
-        return response()->json(['message' => 'Produk berhasil dihapus']);
+
+        return redirect()->route('products.index')->with('success', 'Produk berhasil dihapus');
     }
 }
