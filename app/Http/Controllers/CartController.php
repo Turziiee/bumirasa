@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -59,5 +60,38 @@ class CartController extends Controller
         session()->put('cart', $cart);
 
         return back();
+    }
+    public function checkout()
+    {
+        $cart = session()->get('cart', []);
+
+        if (!$cart) {
+            return back()->with('error', 'Keranjang kosong');
+        }
+
+        DB::beginTransaction();
+
+        try {
+            foreach ($cart as $id => $item) {
+                $product = Product::findOrFail($id);
+
+                if ($product->stock < $item['qty']) {
+                    return back()->with('error', 'Stok ' . $product->product_name . ' tidak mencukupi');
+                }
+
+                $product->stock -= $item['qty'];
+                $product->save();
+            }
+
+            DB::commit();
+
+            // kosongkan cart
+            session()->forget('cart');
+
+            return redirect('/')->with('success', 'Pembelian berhasil 🎉');
+        } catch (\Exception $e) {
+            DB::rollback();
+            return back()->with('error', 'Terjadi kesalahan');
+        }
     }
 }

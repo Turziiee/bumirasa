@@ -13,8 +13,11 @@
 
         <div class="collapse navbar-collapse" id="navbarNav">
             <!-- SEARCH -->
-            <form action="{{ route('products.index') }}" method="GET" class="d-flex mx-auto" style="max-width:420px; width:100%;">
-                <input class="form-control border-0" type="search" name="search" placeholder="Cari tepung dan lain-lain..." value="{{ request('search') }}" style="border-radius:8px 0 0 8px;">
+            <form action="{{ route('products.index') }}" method="GET" class="d-flex mx-auto"
+                style="max-width:420px; width:100%;">
+                <input class="form-control border-0" type="search" name="search"
+                    placeholder="Cari tepung dan lain-lain..." value="{{ request('search') }}"
+                    style="border-radius:8px 0 0 8px;">
                 <button class="btn btn-warning fw-semibold" style="border-radius:0 8px 8px 0;">
                     Search
                 </button>
@@ -35,10 +38,28 @@
                     @endif
                 </a>
 
-                <a href="#" class="text-white text-decoration-none fw-semibold">
-                    Masuk / Daftar
-                </a>
+                @guest
+                    <a href="{{ route('login') }}" class="text-white text-decoration-none">
+                        Masuk / Daftar
+                    </a>
+                @endguest
 
+                @auth
+                    <div class="dropdown">
+                        <a class="text-white dropdown-toggle text-decoration-none" href="#" data-bs-toggle="dropdown">
+                            {{ Auth::user()->name }}
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button class="dropdown-item">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                @endauth
             </div>
 
         </div>

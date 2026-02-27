@@ -13,6 +13,17 @@
 <body>
     @include('layouts.navbar')
 
+    @if (session('success'))
+        <div class="alert alert-success text-center m-0">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger text-center m-0">
+            {{ session('error') }}
+        </div>
+    @endif
     <div class="container">
         @yield('content')
     </div>

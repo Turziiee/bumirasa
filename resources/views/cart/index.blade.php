@@ -96,9 +96,12 @@
                         </strong>
                     </div>
 
-                    <button class="btn btn-danger w-100 mt-3">
-                        Beli
-                    </button>
+                    <form action="{{ route('cart.checkout') }}" method="POST">
+                        @csrf
+                        <button class="btn btn-danger w-100">
+                            Beli
+                        </button>
+                    </form>
                 </div>
             </div>
 
